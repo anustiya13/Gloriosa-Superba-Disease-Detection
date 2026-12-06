@@ -13,7 +13,7 @@ import { analyzeCrop } from "../services/api";
  *   onBack()         - go back to home
  */
 export default function Detect({ onResult, onBack }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -36,7 +36,7 @@ export default function Detect({ onResult, onBack }) {
     setIsLoading(true);
     setError(null);
     try {
-      const result = await analyzeCrop(imageFile);
+      const result = await analyzeCrop(imageFile, lang);
 
       // Check if crop validation failed
       if (result.is_gloriosa === false) {

@@ -45,12 +45,15 @@ def _build_mobilenet_v3(num_classes: int):
     )
     return model
 
+_validator_classes = ["gloriosa_superba", "non_gloriosa"]
+_disease_classes = ["Healthy", "Leaf_Blight"]
+
 def load_models():
     """
     Load AI models on application startup.
-    Called once from main.py startup event.
+    Loads explicit weights for crop validation and disease classification.
     """
-    global _gloriosa_validator, _disease_classifier
+    global _gloriosa_validator, _disease_classifier, _validator_classes, _disease_classes
 
     if settings.MOCK_AI:
         print("[model_service] MOCK_AI=true — running in mock mode.")
@@ -71,28 +74,39 @@ def load_models():
             model.to(_device)
             model.eval()
             _gloriosa_validator = model
-            print(f"[model_service] Successfully loaded Crop Validator ({validator_path.name})")
+            if "classes" in checkpoint:
+                _validator_classes = list(checkpoint["classes"])
+            print(f"[model_service] Successfully loaded Crop Validator ({validator_path.name}) with classes: {_validator_classes}")
         except Exception as e:
-            print(f"[model_service] Warning: Failed to load crop validator: {e}")
+            print(f"[model_service] Error: Failed to load crop validator: {e}")
+            raise RuntimeError(f"Failed to load crop validator weights: {e}") from e
     else:
         print(f"[model_service] Crop validator weights not found at {validator_path}")
+        if not settings.MOCK_AI:
+            raise FileNotFoundError(f"Crop validator weights not found at {validator_path}")
 
-    # 2. Load Disease Classifier
+    # 2. Load Disease Classifier (explicitly use validated disease_classifier.pt)
     if classifier_path.exists():
         try:
             checkpoint = torch.load(classifier_path, map_location=_device, weights_only=False)
             model = _build_mobilenet_v3(num_classes=2)
-            model.load_state_dict(checkpoint["model_state_dict"])
+            state_dict = checkpoint["model_state_dict"] if (isinstance(checkpoint, dict) and "model_state_dict" in checkpoint) else checkpoint
+            model.load_state_dict(state_dict)
             model.to(_device)
             model.eval()
             _disease_classifier = model
-            print(f"[model_service] Successfully loaded Disease Classifier ({classifier_path.name})")
+            if isinstance(checkpoint, dict) and "classes" in checkpoint:
+                _disease_classes = list(checkpoint["classes"])
+            print(f"[model_service] Successfully loaded Disease Classifier ({classifier_path.name}) with classes: {_disease_classes}")
         except Exception as e:
-            print(f"[model_service] Warning: Failed to load disease classifier: {e}")
+            print(f"[model_service] Error: Failed to load disease classifier: {e}")
+            raise RuntimeError(f"Failed to load disease classifier weights: {e}") from e
     else:
         print(f"[model_service] Disease classifier weights not found at {classifier_path}")
+        if not settings.MOCK_AI:
+            raise FileNotFoundError(f"Disease classifier weights not found at {classifier_path}")
 
-    print("[model_service] AI models initialized.")
+    print("[model_service] AI models initialized successfully.")
 
 
 # ── Core Inference Functions ──────────────────────────────────
@@ -106,6 +120,10 @@ def validate_gloriosa(image_path: str) -> dict:
             "confidence": float   # 0.0 – 1.0
         }
     """
+    global _gloriosa_validator
+    if _gloriosa_validator is None and not settings.MOCK_AI:
+        load_models()
+
     if settings.MOCK_AI or _gloriosa_validator is None:
         is_valid = random.random() < 0.85
         confidence = round(random.uniform(0.80, 0.99) if is_valid else random.uniform(0.05, 0.40), 2)
@@ -130,13 +148,14 @@ def validate_gloriosa(image_path: str) -> dict:
             "confidence": confidence
         }
     except Exception as e:
-        print(f"[model_service] Error during crop validation inference: {e}")
-        return {"is_gloriosa": True, "confidence": 0.75}
+        print(f"[model_service] Error during crop validation inference on {image_path}: {e}")
+        raise RuntimeError(f"Crop validation inference failed: {e}") from e
 
 
 def predict_disease(image_path: str) -> dict:
     """
-    Classify the disease visible in the image.
+    Classify the disease visible in the image using the trained MobileNetV3 disease classifier.
+    Classes: Index 0: Healthy, Index 1: Leaf Blight
     Returns:
         {
             "disease_detected": bool,
@@ -144,13 +163,14 @@ def predict_disease(image_path: str) -> dict:
             "confidence": float
         }
     """
+    global _disease_classifier
+    if _disease_classifier is None and not settings.MOCK_AI:
+        load_models()
+
     if settings.MOCK_AI or _disease_classifier is None:
         diseases = [
-            {"disease_detected": False, "disease_name": None,          "confidence": round(random.uniform(0.92, 0.99), 2)},
-            {"disease_detected": True,  "disease_name": "Leaf Blight",  "confidence": round(random.uniform(0.80, 0.97), 2)},
-            {"disease_detected": True,  "disease_name": "Stem Rot",     "confidence": round(random.uniform(0.75, 0.93), 2)},
-            {"disease_detected": True,  "disease_name": "Mosaic Virus", "confidence": round(random.uniform(0.72, 0.90), 2)},
-            {"disease_detected": True,  "disease_name": "Root Rot",     "confidence": round(random.uniform(0.78, 0.95), 2)},
+            {"disease_detected": False, "disease_name": None,         "confidence": round(random.uniform(0.92, 0.99), 2)},
+            {"disease_detected": True,  "disease_name": "Leaf Blight", "confidence": round(random.uniform(0.85, 0.98), 2)},
         ]
         return random.choice(diseases)
 
@@ -162,11 +182,12 @@ def predict_disease(image_path: str) -> dict:
         with torch.no_grad():
             outputs = _disease_classifier(tensor)
             probs = torch.softmax(outputs, dim=1)[0]
-            # Class 0: Healthy, Class 1: Leaf_Blight
             healthy_prob = float(probs[0].item())
             blight_prob = float(probs[1].item())
+            pred_idx = int(torch.argmax(probs).item())
 
-        if healthy_prob > blight_prob and healthy_prob >= 0.55:
+        # Exact class mapping: Index 0 = Healthy, Index 1 = Leaf_Blight
+        if pred_idx == 0:
             return {
                 "disease_detected": False,
                 "disease_name": None,
@@ -179,15 +200,11 @@ def predict_disease(image_path: str) -> dict:
                 "confidence": round(blight_prob, 3)
             }
     except Exception as e:
-        print(f"[model_service] Error during disease prediction inference: {e}")
-        return {
-            "disease_detected": True,
-            "disease_name": "Leaf Blight",
-            "confidence": 0.82
-        }
+        print(f"[model_service] Error during disease prediction inference on {image_path}: {e}")
+        raise RuntimeError(f"Disease prediction inference failed: {e}") from e
 
 
-def predict_severity(image_path: str, disease_name: str) -> str:
+def predict_severity(image_path: str, disease_name: str | None) -> str:
     """
     Assess the severity level of the detected disease using foliage and lesion segmentation.
     Formula: S = (Ad / A) * 100%
@@ -197,13 +214,16 @@ def predict_severity(image_path: str, disease_name: str) -> str:
     Returns:
         "Healthy" | "Mild" | "Moderate" | "Severe"
     """
+    if not disease_name or disease_name == "Healthy":
+        return "Healthy"
+
     if settings.MOCK_AI:
         return random.choice(["Mild", "Moderate", "Severe"])
 
     try:
         img = cv2.imread(image_path)
         if img is None:
-            return "Moderate"
+            return "Mild"
 
         h, w = img.shape[:2]
         hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
@@ -232,17 +252,16 @@ def predict_severity(image_path: str, disease_name: str) -> str:
 
         severity_pct = (lesion_area / plant_area) * 100.0
 
-        if severity_pct < 5.0:
-            return "Healthy"
-        elif severity_pct < 18.0:
+        # For confirmed disease detection, lesion severity is graded as Mild, Moderate, or Severe:
+        if severity_pct < 18.0:
             return "Mild"
         elif severity_pct < 38.0:
             return "Moderate"
         else:
             return "Severe"
     except Exception as e:
-        print(f"[model_service] Error during severity calculation: {e}")
-        return "Moderate"
+        print(f"[model_service] Error during severity calculation on {image_path}: {e}")
+        return "Mild"
 
 
 # ── Recommendation Generator ─────────────────────────────────

@@ -1,6 +1,6 @@
 // pages/Profile.jsx — User profile page with language switcher and logout
 import React, { useState } from "react";
-import { LogOut, Phone, Globe, Calendar, BarChart2 } from "lucide-react";
+import { LogOut, Phone, Calendar, BarChart2 } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { useAuth } from "../context/AuthContext";
 import { logoutAPI } from "../services/api";
@@ -10,14 +10,14 @@ import { logoutAPI } from "../services/api";
  *   onLogout() — called after logout to go back to login screen
  */
 export default function Profile({ onLogout, historyCount }) {
-  const { t, lang, setLang } = useLanguage();
+  const { t, lang } = useLanguage();
   const { user, logout } = useAuth();
   const [showConfirm, setShowConfirm] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
   async function handleLogout() {
     setLoggingOut(true);
-    try { await logoutAPI(); } catch (e) { /* ignore */ }
+    try { await logoutAPI(); } catch { /* ignore */ }
     logout();
     onLogout();
   }

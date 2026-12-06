@@ -1,7 +1,8 @@
 // components/ImageUploader.jsx
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
 import { Camera, ImageUp } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
+import CameraCaptureModal from "./CameraCaptureModal";
 
 /**
  * Image upload/capture selector.
@@ -14,6 +15,7 @@ export default function ImageUploader({ onImageSelected }) {
   const { t } = useLanguage();
   const fileInputRef = useRef(null);
   const cameraInputRef = useRef(null);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
 
   function handleFileChange(e) {
     const file = e.target.files?.[0];
@@ -24,12 +26,23 @@ export default function ImageUploader({ onImageSelected }) {
     e.target.value = "";
   }
 
+  function handleTakePhotoClick() {
+    // Check if live camera capture is supported via getUserMedia
+    if (navigator?.mediaDevices?.getUserMedia) {
+      setIsCameraOpen(true);
+    } else {
+      // Fallback for browsers without WebRTC
+      cameraInputRef.current?.click();
+    }
+  }
+
   return (
     <div className="uploader">
       {/* ── Take Photo ─────────────────────────────── */}
       <button
+        type="button"
         className="uploader-option"
-        onClick={() => cameraInputRef.current?.click()}
+        onClick={handleTakePhotoClick}
         aria-label={t("detectTakePhoto")}
       >
         <div className="uploader-icon">
@@ -40,6 +53,7 @@ export default function ImageUploader({ onImageSelected }) {
 
       {/* ── Upload Photo ────────────────────────────── */}
       <button
+        type="button"
         className="uploader-option"
         onClick={() => fileInputRef.current?.click()}
         aria-label={t("detectUploadPhoto")}
@@ -49,6 +63,20 @@ export default function ImageUploader({ onImageSelected }) {
         </div>
         <span className="uploader-label">{t("detectUploadPhoto")}</span>
       </button>
+
+      {/* Interactive Live Camera Modal */}
+      <CameraCaptureModal
+        isOpen={isCameraOpen}
+        onClose={() => setIsCameraOpen(false)}
+        onCapture={(file, url) => {
+          setIsCameraOpen(false);
+          onImageSelected(file, url);
+        }}
+        onFallbackFile={() => {
+          setIsCameraOpen(false);
+          fileInputRef.current?.click();
+        }}
+      />
 
       {/* Hidden inputs */}
       <input
@@ -71,3 +99,4 @@ export default function ImageUploader({ onImageSelected }) {
     </div>
   );
 }
+

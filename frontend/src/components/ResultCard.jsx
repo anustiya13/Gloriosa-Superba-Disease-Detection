@@ -81,11 +81,9 @@ export default function ResultCard({ result, onViewRecommendation, onCheckAgain 
       )}
 
       <div className="result-actions">
-        {!isHealthy && (
-          <button className="btn btn--primary btn--full" onClick={onViewRecommendation}>
-            {t("resultViewRec")}
-          </button>
-        )}
+        <button className="btn btn--primary btn--full" onClick={onViewRecommendation}>
+          {t("resultViewRec")}
+        </button>
         <button className="btn btn--ghost btn--full" onClick={onCheckAgain}>
           {t("resultCheckAgain")}
         </button>

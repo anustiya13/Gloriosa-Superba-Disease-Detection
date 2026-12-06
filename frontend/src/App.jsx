@@ -7,7 +7,6 @@ import BottomNavigation from "./components/BottomNavigation";
 
 // Auth pages (no bottom nav)
 import Login from "./pages/Login";
-import OTPVerify from "./pages/OTPVerify";
 
 // App pages
 import Home from "./pages/Home";
@@ -17,29 +16,18 @@ import History from "./pages/History";
 import HistoryDetail from "./pages/HistoryDetail";
 import Help from "./pages/Help";
 import Profile from "./pages/Profile";
+import CareGuide from "./pages/CareGuide";
 
 // ── Inner App (uses auth context) ───────────────────────────
 function AppInner() {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { setLang } = useLanguage();
-
-  // Auth flow state
-  const [authStep, setAuthStep] = useState("login"); // "login" | "otp"
-  const [pendingPhone, setPendingPhone] = useState("");
-  const [mockOtp, setMockOtp] = useState(null);
 
   // Page routing
   const [page, setPage] = useState("home");
   const [result, setResult] = useState(null);
   const [historyDetailId, setHistoryDetailId] = useState(null);
-  const [historyCount, setHistoryCount] = useState(null);
-
-  // ── Auth handlers ─────────────────────────────────────────
-  function handleOTPSent(phone, otp) {
-    setPendingPhone(phone);
-    setMockOtp(otp);
-    setAuthStep("otp");
-  }
+  const [historyCount] = useState(null);
 
   function handleLoginSuccess(language) {
     // Switch app language to user's preference
@@ -70,7 +58,6 @@ function AppInner() {
 
   function handleLogout() {
     setPage("home");
-    setAuthStep("login");
   }
 
   // ── Not authenticated → show 1-click phone login ───
@@ -97,6 +84,7 @@ function AppInner() {
             result={result}
             onBack={() => setPage("detect")}
             onNewCheck={handleNewCheck}
+            onViewCareGuide={() => setPage("care-guide")}
           />
         );
 
@@ -114,8 +102,12 @@ function AppInner() {
             analysisId={historyDetailId}
             onBack={() => setPage("history")}
             onNewCheck={handleNewCheck}
+            onViewCareGuide={() => setPage("care-guide")}
           />
         );
+
+      case "care-guide":
+        return <CareGuide onBack={() => setPage("home")} />;
 
       case "help":
         return <Help />;

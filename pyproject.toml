@@ -1,3 +1,40 @@
+[project]
+name = "gloriosa-ai"
+version = "1.0.0"
+description = "AI-Based Crop Disease Detection and Severity Assessment for Gloriosa superba"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.28.0",
+    "sqlalchemy>=2.0.0",
+    "pymysql>=1.1.0",
+    "cryptography>=42.0.0",
+    "python-dotenv>=1.0.0",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.2.0",
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "Pillow>=10.0.0",
+    "aiofiles>=23.0.0",
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "numpy>=1.24.0",
+    "opencv-python-headless>=4.8.0",
+]
+
+[tool.vercel]
+entrypoint = "backend.app.main:app"
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+torchvision = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
 [tool.pyrefly]
 search-path = ["backend", "scripts"]
 python-interpreter-path = ".venv/Scripts/python.exe"

@@ -53,6 +53,9 @@ def get_history(
     ]
 
 
+from app.ai.treatment_data import get_structured_treatment_details
+
+
 @router.get(
     "/{analysis_id}",
     response_model=HistoryDetail,
@@ -60,6 +63,7 @@ def get_history(
 )
 def get_analysis_detail(
     analysis_id: int,
+    lang: str = "en",
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -82,6 +86,17 @@ def get_analysis_detail(
             detail="Access denied. This analysis does not belong to you."
         )
 
+    treatment_details = None
+    confidence_warning = None
+    if analysis.is_gloriosa:
+        treatment_details = get_structured_treatment_details(
+            disease_name=analysis.disease_name if analysis.disease_detected else "Healthy",
+            severity=analysis.severity,
+            confidence=analysis.confidence,
+            lang=lang,
+        )
+        confidence_warning = treatment_details.get("confidence_warning")
+
     return HistoryDetail(
         analysis_id=analysis.id,
         is_gloriosa=analysis.is_gloriosa,
@@ -90,6 +105,8 @@ def get_analysis_detail(
         severity=analysis.severity,
         confidence=analysis.confidence,
         recommendations=analysis.recommendations,
+        treatment_details=treatment_details,
+        confidence_warning=confidence_warning,
         image_path=analysis.image_path,
         created_at=analysis.created_at,
     )

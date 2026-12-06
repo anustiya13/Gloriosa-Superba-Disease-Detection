@@ -2,8 +2,7 @@ import os
 os.environ["DISABLE_SQLALCHEMY_CEXT"] = "1"
 
 from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import sessionmaker, declarative_base
 from app.config import settings
 
 # Create engine with fallback mechanism
@@ -24,10 +23,11 @@ def get_engine():
             pass
         return eng
     except Exception as e:
+        sqlite_path = "/tmp/gloriosa_ai.db" if os.environ.get("VERCEL") else "./gloriosa_ai.db"
         print(f"[WARNING] Database connection to '{settings.DATABASE_URL}' failed: {e}")
-        print("[INFO] Falling back to SQLite database at './gloriosa_ai.db'...")
+        print(f"[INFO] Falling back to SQLite database at '{sqlite_path}'...")
         return create_engine(
-            "sqlite:///./gloriosa_ai.db",
+            f"sqlite:///{sqlite_path}",
             connect_args={"check_same_thread": False},
             echo=settings.DEBUG,
         )

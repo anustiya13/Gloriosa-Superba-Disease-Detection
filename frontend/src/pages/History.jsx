@@ -21,14 +21,14 @@ export default function History({ onViewDetail, onNavigate }) {
       try {
         const data = await getHistory();
         setHistory(data);
-      } catch (err) {
+      } catch {
         setError(t("errNetwork"));
       } finally {
         setLoading(false);
       }
     }
     load();
-  }, []);
+  }, [t]);
 
   function formatDate(dateStr) {
     const date = new Date(dateStr);

@@ -74,7 +74,8 @@ async def validate_and_save_image(
         )
 
     # ── 5. Save to disk ──────────────────────────────────────
-    user_dir = Path(settings.UPLOAD_DIR) / f"user_{user_id}"
+    base_upload_dir = settings.resolved_upload_dir
+    user_dir = Path(base_upload_dir) / f"user_{user_id}"
     user_dir.mkdir(parents=True, exist_ok=True)
 
     # Use random UUID filename to prevent path traversal / overwrites
@@ -85,7 +86,7 @@ async def validate_and_save_image(
         await f.write(content)
 
     # Return relative path for storage in DB
-    relative_path = str(Path(settings.UPLOAD_DIR) / f"user_{user_id}" / safe_filename)
+    relative_path = str(Path(base_upload_dir) / f"user_{user_id}" / safe_filename)
     return relative_path.replace("\\", "/")  # normalize for cross-platform
 
 

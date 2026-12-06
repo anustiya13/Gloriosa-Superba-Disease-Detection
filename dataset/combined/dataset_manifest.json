@@ -1,0 +1,38 @@
+{
+  "description": "Enhanced combined dataset with balanced Healthy Gloriosa superba samples",
+  "dataset_name": "Gloriosa Superba Disease Detection - Combined v2",
+  "crop_validation": {
+    "train": {
+      "gloriosa_superba": 83,
+      "non_gloriosa": 51
+    },
+    "val": {
+      "gloriosa_superba": 17,
+      "non_gloriosa": 11
+    },
+    "test": {
+      "gloriosa_superba": 19,
+      "non_gloriosa": 12
+    }
+  },
+  "disease_detection": {
+    "train": {
+      "Healthy": 35,
+      "Leaf_Blight": 47
+    },
+    "val": {
+      "Healthy": 7,
+      "Leaf_Blight": 10
+    },
+    "test": {
+      "Healthy": 9,
+      "Leaf_Blight": 11
+    }
+  },
+  "split_ratios": {
+    "train": 0.7,
+    "val": 0.15,
+    "test": 0.15
+  },
+  "random_seed": 42
+}

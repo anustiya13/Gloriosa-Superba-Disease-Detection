@@ -75,7 +75,7 @@ export default function OTPVerify({ phoneNumber, mockOtp, onBack, onSuccess }) {
         language: res.language,
       });
       onSuccess(res.language);
-    } catch (err) {
+    } catch {
       setError(t("errOTP"));
       setOtp(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
@@ -92,7 +92,7 @@ export default function OTPVerify({ phoneNumber, mockOtp, onBack, onSuccess }) {
       setResendTimer(30);
       setOtp(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
-    } catch (e) {
+    } catch {
       setError(t("errNetwork"));
     } finally {
       setResending(false);

@@ -2,13 +2,11 @@
 import React, { useState } from "react";
 import { Leaf, ChevronRight, Camera, ScanSearch, Award, ArrowRight } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
-import { useAuth } from "../context/AuthContext";
 
 const HOW_IT_WORKS_ICONS = [Camera, ScanSearch, Leaf, Award];
 
 export default function Home({ onNavigate }) {
   const { t } = useLanguage();
-  const { user } = useAuth();
   const [showHow, setShowHow] = useState(false);
 
   const howSteps = [t("howStep1"), t("howStep2"), t("howStep3"), t("howStep4")];
@@ -67,6 +65,7 @@ export default function Home({ onNavigate }) {
       <section className="feature-tiles">
         {[
           { emoji: "📸", labelKey: "detectUploadPhoto", page: "detect" },
+          { emoji: "🌱", labelKey: "careGuideNav",       page: "care-guide" },
           { emoji: "📋", labelKey: "navHistory",        page: "history" },
           { emoji: "❓", labelKey: "navHelp",           page: "help" },
         ].map(({ emoji, labelKey, page }) => (

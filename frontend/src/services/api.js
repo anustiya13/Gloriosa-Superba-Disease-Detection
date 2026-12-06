@@ -118,10 +118,10 @@ export async function updateLanguage(language) {
  * Returns: { analysis_id, is_gloriosa, disease_detected, disease, severity, confidence, recommendations, created_at }
  *       OR: { is_gloriosa: false, message: "..." }
  */
-export async function analyzeCrop(imageFile) {
+export async function analyzeCrop(imageFile, lang = "en") {
   const formData = new FormData();
   formData.append("image", imageFile);
-  return apiFetch("/api/analysis/predict", { method: "POST", body: formData });
+  return apiFetch(`/api/analysis/predict?lang=${encodeURIComponent(lang)}`, { method: "POST", body: formData });
 }
 
 /**
@@ -132,6 +132,25 @@ export async function validateCropImage(imageFile) {
   const formData = new FormData();
   formData.append("image", imageFile);
   return apiFetch("/api/crop/validate", { method: "POST", body: formData });
+}
+
+/**
+ * GET /api/analysis/treatment/{disease_name}
+ * Returns structured treatment recommendations for a disease.
+ */
+export async function getTreatment(diseaseName, severity = "Moderate", confidence = null, lang = "en") {
+  const params = new URLSearchParams({ lang });
+  if (severity) params.append("severity", severity);
+  if (confidence !== null && confidence !== undefined) params.append("confidence", confidence);
+  return apiFetch(`/api/analysis/treatment/${encodeURIComponent(diseaseName)}?${params.toString()}`);
+}
+
+/**
+ * GET /api/crop/care-guide
+ * Returns comprehensive, evidence-based agronomic plant care guide.
+ */
+export async function getCareGuide(lang = "en") {
+  return apiFetch(`/api/crop/care-guide?lang=${encodeURIComponent(lang)}`);
 }
 
 // ── History ──────────────────────────────────────────────────
@@ -146,8 +165,8 @@ export async function getHistory(limit = 50, offset = 0) {
 /**
  * GET /api/history/{analysis_id}
  */
-export async function getAnalysis(analysisId) {
-  return apiFetch(`/api/history/${analysisId}`);
+export async function getAnalysis(analysisId, lang = "en") {
+  return apiFetch(`/api/history/${analysisId}?lang=${lang}`);
 }
 
 // ── Statistics ───────────────────────────────────────────────

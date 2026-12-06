@@ -11,7 +11,7 @@ import RecommendationCard from "../components/RecommendationCard";
  *   onBack()  - back to detect
  *   onNewCheck() - start new analysis
  */
-export default function Result({ result, onBack, onNewCheck }) {
+export default function Result({ result, onBack, onNewCheck, onViewCareGuide }) {
   const { t } = useLanguage();
   const [showRec, setShowRec] = useState(false);
 
@@ -58,6 +58,7 @@ export default function Result({ result, onBack, onNewCheck }) {
           result={result}
           onBack={() => setShowRec(false)}
           onNewCheck={onNewCheck}
+          onViewCareGuide={onViewCareGuide}
         />
       ) : (
         <ResultCard

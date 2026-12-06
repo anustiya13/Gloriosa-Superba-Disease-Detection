@@ -1,0 +1,12 @@
+dataset/
+notebooks/
+reports/
+uploads/
+backend/uploads/
+backend/venv/
+.venv/
+venv/
+frontend/node_modules/
+**/__pycache__/
+*.pyc
+*.db

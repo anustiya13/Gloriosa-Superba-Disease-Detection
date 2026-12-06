@@ -5,21 +5,19 @@
 from sqlalchemy.orm import Session
 from app.models.analysis import Analysis
 from app.ai import model_service
+from app.ai.treatment_data import get_structured_treatment_details
 from app.schemas.analysis import AnalysisResponse, InvalidCropResponse
 
 
-def run_full_analysis(image_path: str, user_id: int, db: Session) -> dict:
+def run_full_analysis(image_path: str, user_id: int, db: Session, lang: str = "en") -> dict:
     """
     Full analysis pipeline:
     1. Validate Gloriosa superba
     2. Predict disease
     3. Predict severity
-    4. Generate recommendations
+    4. Generate recommendations & structured treatment protocol
     5. Save to DB
     6. Return result dict
-
-    Returns a dict that can be used to build either
-    AnalysisResponse or InvalidCropResponse.
     """
 
     # ── Step 1: Crop Validation ──────────────────────────────
@@ -57,7 +55,15 @@ def run_full_analysis(image_path: str, user_id: int, db: Session) -> dict:
     # ── Step 4: Recommendations ──────────────────────────────
     recommendations = model_service.get_recommendations(disease_name, severity)
 
-    # ── Step 5: Save to Database ─────────────────────────────
+    # ── Step 5: Structured Treatment & Nutrition Protocol ────
+    treatment_details = get_structured_treatment_details(
+        disease_name=disease_name if disease_detected else "Healthy",
+        severity=severity,
+        confidence=confidence,
+        lang=lang,
+    )
+
+    # ── Step 6: Save to Database ─────────────────────────────
     analysis = Analysis(
         user_id=user_id,
         image_path=image_path,
@@ -81,5 +87,7 @@ def run_full_analysis(image_path: str, user_id: int, db: Session) -> dict:
         "severity": severity,
         "confidence": confidence,
         "recommendations": recommendations,
+        "treatment_details": treatment_details,
+        "confidence_warning": treatment_details.get("confidence_warning"),
         "created_at": analysis.created_at,
     }

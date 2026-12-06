@@ -26,3 +26,23 @@ async def validate_crop(
         "is_gloriosa": result["is_gloriosa"],
         "confidence": result["confidence"],
     }
+
+
+@router.get("/care-guide", summary="Get comprehensive Gloriosa superba Plant Care Guide")
+def care_guide(lang: str = "en"):
+    """
+    Returns full evidence-based care guide:
+    - Sunlight & climate
+    - Watering & drainage
+    - Soil & bed preparation
+    - Trellising & climbing support
+    - Fertilizer schedule & nutrition
+    - Weed management & hygiene
+    - Proactive pest & disease prevention
+    - Early warning signs
+    - Daily/weekly/monthly care routine
+    - Critical toxicity warning (colchicine safety)
+    """
+    from app.ai.care_guide_data import get_care_guide
+    return get_care_guide(lang=lang)
+

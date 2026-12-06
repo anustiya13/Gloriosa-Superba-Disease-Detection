@@ -13,7 +13,7 @@ import { Volume2 } from "lucide-react";
  *   onBack()   - go back to history list
  *   onNewCheck() - start new detection
  */
-export default function HistoryDetail({ analysisId, onBack, onNewCheck }) {
+export default function HistoryDetail({ analysisId, onBack, onNewCheck, onViewCareGuide }) {
   const { t, lang } = useLanguage();
   const [analysis, setAnalysis] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -23,7 +23,7 @@ export default function HistoryDetail({ analysisId, onBack, onNewCheck }) {
   useEffect(() => {
     async function load() {
       try {
-        const data = await getAnalysis(analysisId);
+        const data = await getAnalysis(analysisId, lang);
         setAnalysis(data);
       } catch (err) {
         setError(err.message || t("errNetwork"));
@@ -32,7 +32,7 @@ export default function HistoryDetail({ analysisId, onBack, onNewCheck }) {
       }
     }
     load();
-  }, [analysisId]);
+  }, [analysisId, lang, t]);
 
   function formatDate(str) {
     return new Date(str).toLocaleDateString(lang === "ta" ? "ta-IN" : "en-IN", {
@@ -72,7 +72,12 @@ export default function HistoryDetail({ analysisId, onBack, onNewCheck }) {
     severity: analysis.severity,
     confidence: analysis.confidence ? Math.round(analysis.confidence * 100) : null,
     recommendations: analysis.recommendations || [],
-    recommendation: { actions: analysis.recommendations || [], treatment: [] },
+    treatment_details: analysis.treatment_details,
+    confidence_warning: analysis.confidence_warning,
+    recommendation: {
+      actions: analysis.recommendations || [],
+      treatment: analysis.treatment_details?.best_treatment || [],
+    },
   };
 
   return (
@@ -94,6 +99,7 @@ export default function HistoryDetail({ analysisId, onBack, onNewCheck }) {
           result={resultShape}
           onBack={() => setShowRec(false)}
           onNewCheck={onNewCheck}
+          onViewCareGuide={onViewCareGuide}
         />
       ) : (
         <div className="result-card">
@@ -139,11 +145,9 @@ export default function HistoryDetail({ analysisId, onBack, onNewCheck }) {
           )}
 
           <div className="result-actions">
-            {analysis.disease_detected && (
-              <button className="btn btn--primary btn--full" onClick={() => setShowRec(true)}>
-                {t("resultViewRec")}
-              </button>
-            )}
+            <button className="btn btn--primary btn--full" onClick={() => setShowRec(true)}>
+              {t("resultViewRec")}
+            </button>
             <button className="btn btn--ghost btn--full" onClick={onNewCheck}>
               {t("resultCheckAgain")}
             </button>

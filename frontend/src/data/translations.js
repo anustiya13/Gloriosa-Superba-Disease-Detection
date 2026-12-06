@@ -62,6 +62,19 @@ const translations = {
     detectTip3: "செடியை மையத்தில் வைக்கவும்",
     detectTip4: "மங்கலான அல்லது இருண்ட படங்களை தவிர்க்கவும்",
 
+    // Camera Capture Modal
+    cameraModalTitle: "கேமரா மூலம் புகைப்படம் எடுக்கவும்",
+    cameraInstruction: "இலையை சட்டத்தின் நடுவே வைக்கவும்",
+    cameraSnap: "புகைப்படம் எடு",
+    cameraFlip: "கேமராவை மாற்றவும்",
+    cameraRetake: "மீண்டும் எடு",
+    cameraUsePhoto: "இந்த புகைப்படத்தைப் பயன்படுத்து",
+    cameraErrorDenied: "கேமரா அனுமதி மறுக்கப்பட்டது. உங்கள் உலாவி அமைப்புகளில் கேமரா அனுமதியை இயக்கவும் அல்லது கோப்பைப் பதிவேற்றவும்.",
+    cameraErrorNotFound: "இந்த சாதனத்தில் கேமரா எதுவும் கண்டறியப்படவில்லை. தயவுசெய்து புகைப்படத்தை பதிவேற்றவும்.",
+    cameraErrorGeneric: "கேமராவைத் தொடங்க முடியவில்லை. கோப்பைப் பதிவேற்ற முயற்சிக்கவும்.",
+    cameraFallbackUpload: "கோப்பிலிருந்து பதிவேற்றவும்",
+    cameraTryAgain: "மீண்டும் முயற்சிக்கவும்",
+
     // Image Preview
     previewTitle: "புகைப்பட முன்னோட்டம்",
     previewReplace: "புகைப்படத்தை மாற்றவும்",
@@ -101,11 +114,18 @@ const translations = {
     // Recommendation Page
     recTitle: "பரிந்துரைக்கப்பட்ட நடவடிக்கை",
     recWhatToDo: "என்ன செய்ய வேண்டும்",
-    recTreatment: "சிகிச்சை",
+    recTreatment: "பரிந்துரைக்கப்பட்ட சிகிச்சை",
+    recOrganicRemedies: "உயிரியல் மற்றும் இயற்கை தீர்வுகள்",
+    recChemicalTreatment: "இரசாயன சிகிச்சை",
+    recFertilizerGuidance: "உர மேலாண்மை மற்றும் சத்துக்கள்",
+    recRecoveryTips: "பயிர் மீட்பு மற்றும் தூய்மை ஆலோசனைகள்",
+    recSafetyPrecautions: "பாதுகாப்பு மற்றும் நச்சு எச்சரிக்கைகள்",
     recMonitor: "கண்காணிக்கவும்",
     recMonitorText: "அருகிலுள்ள செடிகளில் இதே போன்ற அறிகுறிகளை கவனிக்கவும். 3–5 நாட்களுக்குப் பிறகு பரவலை சரிபாருங்கள்.",
     recBackBtn: "முடிவுக்கு திரும்பு",
     recNewCheck: "மற்றொரு செடியை சரிபாருங்கள்",
+    careGuideNav: "பராமரிப்பு",
+    careGuideBtn: "முழு பயிர் பராமரிப்பு வழிகாட்டி",
 
     // History Page
     historyTitle: "முந்தைய பரிசோதனைகள்",
@@ -221,6 +241,19 @@ const translations = {
     detectTip3: "Keep the plant centered",
     detectTip4: "Avoid blurry or dark images",
 
+    // Camera Capture Modal
+    cameraModalTitle: "Capture Plant Photo",
+    cameraInstruction: "Position the affected leaf inside the frame",
+    cameraSnap: "Take Photo",
+    cameraFlip: "Switch Camera",
+    cameraRetake: "Retake",
+    cameraUsePhoto: "Use This Photo",
+    cameraErrorDenied: "Camera permission was denied. Please allow camera access in your browser settings or choose a photo from your files.",
+    cameraErrorNotFound: "No camera detected on this device. Please choose a photo from your files.",
+    cameraErrorGeneric: "Unable to access the camera. Please choose a photo from your files instead.",
+    cameraFallbackUpload: "Choose from Files",
+    cameraTryAgain: "Try Again",
+
     previewTitle: "Photo Preview",
     previewReplace: "Replace Photo",
     previewAnalyze: "Analyze",
@@ -253,11 +286,18 @@ const translations = {
 
     recTitle: "Recommended Action",
     recWhatToDo: "What To Do",
-    recTreatment: "Treatment",
+    recTreatment: "Recommended Treatment",
+    recOrganicRemedies: "Organic & Bio-Control Remedies",
+    recChemicalTreatment: "Chemical Fungicide Treatment",
+    recFertilizerGuidance: "Fertilizer & Nutrition Guidance",
+    recRecoveryTips: "Recovery & Vine Hygiene Tips",
+    recSafetyPrecautions: "Safety & Toxicity Precautions",
     recMonitor: "Monitor",
     recMonitorText: "Watch nearby plants for similar symptoms. Check for spread after 3–5 days.",
     recBackBtn: "Back to Result",
     recNewCheck: "Check Another Plant",
+    careGuideNav: "Care Guide",
+    careGuideBtn: "View Full Plant Care Guide",
 
     historyTitle: "Previous Checks",
     historyEmpty: "No history yet. Start by checking a plant.",
