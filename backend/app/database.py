@@ -40,22 +40,30 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 # Base class for all ORM models
 Base = declarative_base()
 
+_tables_initialized = False
+
+
+def create_tables():
+    """
+    Create all tables defined in models.
+    Called on application startup and lazily before first DB session.
+    """
+    global _tables_initialized
+    if _tables_initialized:
+        return
+    import app.models  # noqa: F401 — ensure all ORM models are registered on Base
+    Base.metadata.create_all(bind=engine)
+    _tables_initialized = True
+
 
 def get_db():
     """
     FastAPI dependency that yields a database session.
     Guarantees session is closed after each request.
     """
+    create_tables()
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
-
-
-def create_tables():
-    """
-    Create all tables defined in models.
-    Called on application startup.
-    """
-    Base.metadata.create_all(bind=engine)
